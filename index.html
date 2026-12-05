@@ -135,7 +135,7 @@ body.opened .hero{opacity:0}
 <p class="l-hint" id="lHint">SCROLL ↓</p>
 </div>
 <script>
-const SALT="eGeV+ZXgnzAdA1WIgzq8FA==",ITER=200000;
+const SALT="gjCV9CBg9zYMjE0vxJ6/Dg==",ITER=200000;
 const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(id);
 const fromB64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 function normalize(p){return String(p||"").normalize("NFKC").replace(/[\u30A1-\u30F6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).toUpperCase().replace(/[\s\-ー－・]/g,"");}

@@ -56,7 +56,7 @@ body.opened .hero{opacity:0}
 .hero #open{margin-top:1.1rem;background:#F4ECDA;color:#5A1A1D}
 .hero button:focus-visible,.hero #pass:focus-visible{outline-color:#F4ECDA}
 .hero #err{margin:.75rem 0 0;min-height:1.4em}
-@media (max-height:720px){.top-logo img{width:min(56vw,14rem)}.hero.split .head .top-logo{margin-top:.5rem}.hero .mark{margin-top:.6rem}.hero .mark img{max-height:3.25rem}.hero .mono-i{width:3.4rem;height:3.4rem;font-size:1.05rem}.hero.split .head{padding-top:calc(1.25rem + env(safe-area-inset-top));padding-bottom:2rem}.hero.split .foot{padding-top:3rem}.hero.split .date{margin-bottom:0}.hero.bottom .panel{padding-top:3.5rem;padding-bottom:calc(1rem + env(safe-area-inset-bottom))}.hero.top .panel{padding-bottom:3.5rem}.hero .names{font-size:2rem}.hero .date{margin:.4rem 0 1rem}.hero label{margin-bottom:.6rem}.hero #open{margin-top:.8rem;padding:.7rem 2rem}}
+@media (max-height:720px){.top-logo img{width:min(56vw,14rem)}.hero.split .head .top-logo{margin-top:0}.hero .mark{margin-top:.6rem}.hero .mark img{max-height:3.25rem}.hero .mono-i{width:3.4rem;height:3.4rem;font-size:1.05rem}.hero.split .head{padding-top:calc(1rem + env(safe-area-inset-top));padding-bottom:2rem}.hero.split .foot{padding-top:3rem}.hero.split .date{margin-bottom:0}.hero.bottom .panel{padding-top:3.5rem;padding-bottom:calc(1rem + env(safe-area-inset-bottom))}.hero.top .panel{padding-bottom:3.5rem}.hero .names{font-size:2rem}.hero .date{margin:.4rem 0 1rem}.hero label{margin-bottom:.6rem}.hero #open{margin-top:.8rem;padding:.7rem 2rem}}
 @media (min-aspect-ratio:4/5){.hero-img,.hero .panel{left:50%;right:auto;width:min(100%,calc(100svh*.62));transform:translateX(-50%)}}
 /* 手紙（封筒から出てくる便箋） */
 #scene{--ew:min(92vw,26rem);--eh:calc(var(--ew)*.7);--eb:max(4svh,1.25rem);--ct:calc(5svh + env(safe-area-inset-top));
@@ -102,6 +102,7 @@ body.opened .hero{opacity:0}
 .l-msg{position:relative;margin:0;width:100%;font-size:.97rem;line-height:1.95;word-break:keep-all;overflow-wrap:anywhere;line-break:strict;text-align:center}
 .l-msg .row{display:table;margin:0 auto;text-align:center}
 .l-msg .ln{display:block;margin:0 0 .55em;text-align:center}
+.l-msg .ln.cont{margin-bottom:0}
 .l-msg .gap{height:.6em;margin:0}
 .closing{margin:2rem 0 0;text-align:right}
 .closing .script{font-family:"Pinyon Script",cursive;font-size:1.6rem;display:block;line-height:1.2}
@@ -146,7 +147,21 @@ body.opened .hero{opacity:0}
 <p class="l-hint" id="lHint">SCROLL ↓</p>
 </div>
 <script>
-const SALT="XpyKZQQw/rF+l7E4OAVFow==",ITER=200000;
+const SALT="p1G4o/gvC57gxAUUXkF/bA==",ITER=200000;
+// ロゴの下端と人物の頭の間を、どの画面でも同じ間隔(GAPpx)に保つ
+const HEADY=0.249,FY=30,FX=50,GAP=26;
+function fitLogo(){
+ const img=document.querySelector(".hero-img"),lg=document.querySelector(".top-logo img");
+ if(!HEADY||!img||!lg||!img.naturalWidth||!lg.naturalWidth)return;
+ const r=img.getBoundingClientRect();
+ const s=Math.max(r.width/img.naturalWidth,r.height/img.naturalHeight),dh=img.naturalHeight*s;
+ const head=r.top+(r.height-dh)*FY/100+HEADY*dh;
+ const top=lg.getBoundingClientRect().top,ar=lg.naturalHeight/lg.naturalWidth;
+ const maxW=Math.min(r.width*.58,240);
+ lg.style.width=Math.max(120,Math.min(maxW,(head-GAP-top)/ar))+"px";
+}
+if(HEADY){addEventListener("resize",fitLogo);addEventListener("load",fitLogo);document.querySelectorAll(".hero-img,.top-logo img").forEach(i=>i.addEventListener("load",fitLogo));fitLogo();}
+
 const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(id);
 const fromB64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 function normalize(p){return String(p||"").normalize("NFKC").replace(/[\u30A1-\u30F6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).toUpperCase().replace(/[\s\-ー－・]/g,"");}
@@ -157,19 +172,22 @@ async function derive(pass){
  return {key,id:[...bits.slice(32,44)].map(b=>b.toString(16).padStart(2,"0")).join("")};
 }
 // 文の切れ目を優先した改行（画面幅に合わせて毎回計算）
-const ADV=/(^|[、])?(いつも|とても|本当に|是非|ぜひ|また|すごく|心から|正直|一緒に|まだ|もう|ずっと|ちょっと|少し|よく|たくさん|もっと|一番|何卒|どうか|改めて|これからも|今後とも|引き続き)$/;
-const AUX=/^(頂|いただ|下さ|くだ|もら|おり|いる|いま|いき|いく|くれ|しま|ある|あげ|あり|みる|みま|欲し|ほし|ござ)/;
+const ADV=/(^|[、])?(いつも|とても|とっても|本当に|是非|ぜひ|また|すごく|心から|正直|一緒に|まだ|もう|ずっと|ちょっと|少し|よく|たくさん|いっぱい|もっと|一番|何卒|どうか|改めて|これからも|今後とも|引き続き|とにかく|かなり|絶対|ぜったい|必ず|特に|早く|まず|ついに|やっと|きっと|なんて|段々|たまに|未だに|最近|今後も|今日も|今日は|次は|これまで|今まで)$/;
+const AUX=/^(頂|いただ|下さ|くだ|もら|貰|おり|いる|いま|いき|いく|くれ|しま|ある|あげ|あり(?!がと)|みる|みま|欲し|ほし|ござ)/;
 function joinCost(a,b){
  if(/[てで]$/.test(a)&&AUX.test(b))return 9;
  if(/^(ござ|御座)/.test(b))return 9;
+ if(/(よろしく|宜しく|よろしゅう)$/.test(a)&&/^お願/.test(b))return 9;
+ if(/(頂き|いただき|下さり|くださり)$/.test(a))return .3;
+ if(/に$/.test(a)&&/^な[っるりれら]/.test(b))return 1.6;
  if(/^[(（「『]/.test(b))return 0;
  if(/[、。！？!?…）)」』]$/.test(a)||/笑$/.test(a))return 0;
  if(ADV.test(a))return 2;
  if(/て$/.test(a))return .35;
- if(/(から|けど|ので|けれど|ながら|ても|でも)$/.test(a))return .3;
+ if(/(おかげで|ために|として|から|けど|ので|けれど|ながら|ても|でも|のに|たら|れば)$/.test(a))return .2;
  if(/[でにをはがともへや]$/.test(a))return .6;
  if(/の$/.test(a))return 1.2;
- if(/[たるいだうず]$/.test(a))return .8;
+ if(/[たるいだうず]$/.test(a))return 1;
  return 1.5;
 }
 function layoutPara(el,text){
@@ -187,7 +205,7 @@ function layoutPara(el,text){
    lw+=w[i];
    if(lw>W&&i<j-1)break;
    const last=j===n;
-   let c=last?(lw<W*.3?1.2:0):Math.pow((W-Math.min(lw,W))/W,2)*1.2;
+   let c=last?(lw<W*.3?1.2:0)+Math.pow((W-Math.min(lw,W))/W,2)*.4:Math.pow((W-Math.min(lw,W))/W,2)*1.2;
    if(lw>W)c+=50;
    if(!last)c+=joinCost(chunks[j-1],chunks[j]);
    const t=best[i]+c;
@@ -201,7 +219,7 @@ let lastMsg="";
 function renderMsg(msg){
  lastMsg=String(msg);
  const mb=$("lMsg");mb.textContent="";
- lastMsg.split("\n").forEach(t=>{const e=document.createElement("span");e.className=t.trim()?"ln":"ln gap";mb.appendChild(e);if(t.trim())layoutPara(e,t);});
+ lastMsg.split("\n").forEach(t=>{const e=document.createElement("span");const tt=t.replace(/\u200B/g,"").trim();e.className=!tt?"ln gap":(/[。！？!?♡♥笑…〜」』）)☺️️]$/u.test(tt)?"ln":"ln cont");mb.appendChild(e);if(tt)layoutPara(e,t);});
 }
 let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(lastMsg&&!$("scene").hidden)renderMsg(lastMsg);},150);});
 let t1,t2;
